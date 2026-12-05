@@ -151,14 +151,100 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 .spinner { width: 42px; height: 42px; border-radius: 50%; border: 3px solid rgba(255,154,60,.2); border-top-color: var(--accent); animation: spin 0.9s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-@media (max-width: 900px) {
+/* station labels: full on desktop, short on phones */
+#stations .ss { display: none; }
+#mtabs { display: none; }
+button, .chip, .food-btn, .card, select { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+
+/* ---------------- small laptops / tablets */
+@media (max-width: 1100px) and (min-width: 761px) and (min-height: 521px) and (orientation: landscape) {
   .brand small, #perf { display: none; }
   #topbar { height: auto; flex-wrap: wrap; padding: 6px 8px; gap: 6px; }
   #stations { order: 3; flex-basis: 100%; }
-  .panel { top: 104px; max-height: 40vh; }
-  #pantry { width: 230px; }
-  #inspector { width: 270px; max-height: 40vh; }
-  #controls { height: 168px; }
-  .card { min-width: 210px; }
-  #toasts { top: 110px; }
+  .panel { top: 108px; max-height: calc(100% - 108px - 196px); }
+  #inspector { max-height: calc(100% - 108px - 196px); }
+  #toasts { top: 112px; }
 }
+
+/* ================= phones (body.m is set from JS with the same media query) */
+body.m { --pad: 6px; --tabs-h: 54px; --safe-b: env(safe-area-inset-bottom, 0px); }
+body.m #topbar { top: calc(var(--pad) + env(safe-area-inset-top, 0px)); left: var(--pad); right: var(--pad); height: auto; flex-wrap: wrap; padding: 6px; gap: 6px 6px; }
+body.m .brand { display: none; }
+body.m #perf { display: none; }
+body.m #timebox { flex: 1; min-width: 0; gap: 6px; }
+body.m #clock { font-size: 16px; min-width: 0; }
+body.m #speeds { flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+body.m #speeds::-webkit-scrollbar, body.m #stations::-webkit-scrollbar { display: none; }
+body.m #speeds button { padding: 7px 8px; flex: none; }
+body.m .top-actions { gap: 4px; }
+body.m button.icon { width: 32px; height: 32px; font-size: 13px; }
+body.m #stations { order: 3; flex-basis: 100%; gap: 3px; }
+body.m #stations button { flex: 1 1 auto; min-width: 0; padding: 7px 4px; font-size: 12.5px; }
+body.m #stations .sl { display: none; }
+body.m #stations .ss { display: inline; }
+body.m #stations button .dot { margin-left: 4px; width: 6px; height: 6px; }
+
+/* bottom tab bar */
+body.m #mtabs { display: flex; position: absolute; left: var(--pad); right: var(--pad); bottom: calc(var(--pad) + var(--safe-b)); height: var(--tabs-h); z-index: 6; padding: 4px; gap: 4px; }
+#mtabs button { flex: 1; background: transparent; border: 1px solid transparent; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; color: var(--muted); cursor: pointer; }
+#mtabs .ti { font-size: 18px; line-height: 1; }
+#mtabs .tl { font-size: 11px; font-variant-numeric: tabular-nums; }
+#mtabs button.on { background: linear-gradient(180deg, rgba(255,154,60,.25), rgba(255,154,60,.1)); border-color: rgba(255,154,60,.45); color: #fff; }
+#mtabs button.nudge { animation: nudge 1.1s ease 2; }
+@keyframes nudge { 0%, 100% { background: transparent; } 40% { background: rgba(255,192,77,.35); } }
+
+/* sheets: pantry / controls / inspector share one slot above the tabs */
+body.m .panel, body.m #controls { display: none; position: absolute; transform: none !important; left: var(--pad); right: var(--pad); top: auto; width: auto;
+  bottom: calc(var(--pad) * 2 + var(--tabs-h) + var(--safe-b)); z-index: 5; }
+body.m .panel.sheet-on { display: flex; }
+body.m #controls.sheet-on { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); align-content: start; }
+body.m .panel { max-height: 50%; }
+body.m #pantry, body.m #inspector { width: auto; max-height: 52%; }
+body.m .collapse { font-size: 0; width: 34px; height: 30px; }
+body.m .collapse::after { content: '✕'; font-size: 15px; }
+body.m .panel.collapsed .collapse { transform: none; }
+body.m #controls { height: auto; max-height: 46%; flex-direction: column; overflow-x: hidden; overflow-y: auto; padding: 8px; gap: 8px; }
+body.m .card { min-width: 0; flex: none; }
+body.m .food-grid { grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); }
+body.m .food-btn { min-height: 44px; font-size: 12.5px; }
+body.m .seg button { padding: 8px 4px; font-size: 13px; }
+
+/* bigger touch targets */
+body.m .btn { padding: 7px 10px; font-size: 13px; border-radius: 9px; }
+body.m .chip { padding: 5px 10px; font-size: 12.5px; }
+body.m .chips { max-height: none; }
+body.m .card select, body.m .insp select { padding: 6px 6px; font-size: 13.5px; }
+body.m input[type=range] { height: 8px; }
+body.m input[type=range]::-webkit-slider-thumb { width: 24px; height: 24px; }
+body.m input[type=range]::-moz-range-thumb { width: 22px; height: 22px; }
+body.m .check input { width: 18px; height: 18px; }
+body.m .insp .stat { grid-template-columns: 104px 1fr 58px; }
+
+/* toasts and hint */
+body.m #toasts { top: calc(var(--top-bottom, 92px) + 6px); width: calc(100% - 2 * var(--pad)); gap: 4px; }
+body.m .toast { font-size: 12.5px; padding: 6px 10px; }
+body.m #toasts .toast:nth-child(n+3) { display: none; }
+body.m #hint { bottom: calc(var(--free-bottom, 70px) + 8px); font-size: 11.5px; max-width: calc(100% - 24px); white-space: normal; text-align: center; }
+#hint.empty { display: none; }
+
+/* modal */
+body.m .modal-card { width: calc(100% - 16px); max-height: calc(100% - 24px); padding: 16px 14px; }
+body.m .modal-close { width: 40px; height: 40px; top: 4px; right: 4px; }
+body.m .settings-grid { grid-template-columns: 96px 1fr 58px; gap: 8px; }
+body.m .score-parts { grid-template-columns: 1fr 1.4fr 34px; font-size: 12px; }
+body.m .modal-card .score { font-size: 44px; }
+
+/* ---- phone held sideways: one-row top bar, tabs on the left, sheet on the right */
+body.m.land #topbar { flex-wrap: nowrap; left: calc(var(--pad) + env(safe-area-inset-left, 0px)); right: calc(var(--pad) + env(safe-area-inset-right, 0px)); }
+body.m.land #stations { order: 0; flex: 0 1 auto; flex-basis: auto; min-width: 0; overflow-x: auto; }
+body.m.land #stations button { flex: none; padding: 6px 7px; }
+body.m.land #stations .ss { display: none; }
+body.m.land #stations button.on .ss { display: inline; }
+body.m.land #mtabs { flex-direction: column; left: calc(var(--pad) + env(safe-area-inset-left, 0px)); right: auto; top: calc(var(--top-bottom, 52px) + 6px); bottom: auto; width: 58px; height: auto; }
+body.m.land #mtabs button { padding: 8px 0; }
+body.m.land .panel, body.m.land #controls { left: auto; right: calc(var(--pad) + env(safe-area-inset-right, 0px)); top: calc(var(--top-bottom, 52px) + 6px); bottom: calc(var(--pad) + var(--safe-b)); width: min(400px, 48%); max-height: none; }
+body.m.land #pantry, body.m.land #inspector { width: min(400px, 48%); max-height: none; }
+body.m.land #toasts { top: calc(var(--top-bottom, 52px) + 6px); width: min(380px, 44%); left: calc(58px + 2 * var(--pad) + env(safe-area-inset-left, 0px)); transform: none; }
+body.m.land.sheet-open #toasts { left: calc(58px + 2 * var(--pad)); }
+body.m.land #hint { bottom: 10px; left: calc(58px + var(--pad) * 2); right: calc(var(--free-right, 0px)); transform: none; max-width: 40%; }
+body.m.land.sheet-open #hint { display: none; }

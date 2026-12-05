@@ -21,11 +21,11 @@ function h(tag, attrs = {}, ...kids) {
 }
 
 export const STATIONS = [
-  { id: 'stove', name: '🍳 Stovetop', cam: 'stove' },
-  { id: 'oven', name: '♨️ Oven', cam: 'oven' },
-  { id: 'grill', name: '🔥 BBQ grill', cam: 'grill' },
-  { id: 'bath', name: '💧 Sous-vide', cam: 'bath' },
-  { id: 'board', name: '🔪 Resting board', cam: 'board' },
+  { id: 'stove', icon: '🍳', name: 'Stovetop', short: 'Stove', cam: 'stove' },
+  { id: 'oven', icon: '♨️', name: 'Oven', short: 'Oven', cam: 'oven' },
+  { id: 'grill', icon: '🔥', name: 'BBQ grill', short: 'Grill', cam: 'grill' },
+  { id: 'bath', icon: '💧', name: 'Sous-vide', short: 'Bath', cam: 'bath' },
+  { id: 'board', icon: '🔪', name: 'Resting', short: 'Rest', cam: 'board' },
 ];
 export const SPEEDS = [0, 1, 2, 5, 10, 30, 60, 120, 300, 600];
 
@@ -50,7 +50,7 @@ export class UI {
     // stations
     const st = $('#stations');
     for (const s of STATIONS) {
-      st.append(h('button', { 'data-st': s.id, onclick: () => this.app.setStation(s.id) }, s.name, h('span', { class: 'dot' })));
+      st.append(h('button', { 'data-st': s.id, title: s.name, onclick: () => this.app.setStation(s.id) }, h('span', { class: 'si' }, s.icon), h('span', { class: 'sl' }, ' ' + s.name), h('span', { class: 'ss' }, ' ' + s.short), h('span', { class: 'dot' })));
     }
     const sp = $('#speeds');
     for (const s of SPEEDS) sp.append(h('button', { 'data-s': s, title: s === 0 ? 'Pause' : `${s}× real time`, onclick: () => this.app.setSpeed(s) }, s === 0 ? '⏸' : `${s}×`));
@@ -69,7 +69,10 @@ export class UI {
       this.startTemp = +b.dataset.t;
       [...$('#start-temp').children].forEach((x) => x.classList.toggle('on', x === b));
     });
-    document.querySelectorAll('.collapse').forEach((b) => b.addEventListener('click', () => $('#' + b.dataset.target).classList.toggle('collapsed')));
+    document.querySelectorAll('.collapse').forEach((b) => b.addEventListener('click', () => {
+      if (this.mobile) this.setSheet(null); else $('#' + b.dataset.target).classList.toggle('collapsed');
+    }));
+    this.initMobile();
     $('#btn-units').onclick = () => { setUnits(getUnits() === 'C' ? 'F' : 'C'); $('#btn-units').textContent = '°' + getUnits(); this.ctrlKey = ''; this.inspKey = ''; };
     $('#btn-sound').onclick = () => { const on = this.app.toggleSound(); $('#btn-sound').textContent = on ? '🔊' : '🔇'; };
     $('#btn-help').onclick = () => this.showHelp();
@@ -108,10 +111,71 @@ export class UI {
     const ik = this.inspectorKey();
     if (ik !== this.inspKey) { this.inspKey = ik; this.buildInspector(); }
     for (const b of this.ibinds) b();
-    $('#hint').textContent = this.hintText();
+    const ht = this.hintText();
+    $('#hint').textContent = ht; $('#hint').classList.toggle('empty', !ht);
+    if (this.mobile) {
+      const it = app.selected;
+      $('#mtab-insp').textContent = it ? fmtT(it.coreTemp()) : 'Inspect';
+      this.measureView();
+    }
+  }
+
+  // ------------------------------------------------------------------ phone / tablet layout
+  initMobile() {
+    this.touch = matchMedia('(pointer: coarse)').matches;
+    this.mq = matchMedia('(max-width: 760px), (max-height: 520px), (max-width: 1100px) and (orientation: portrait)');
+    this.sheet = 'controls';
+    const apply = () => {
+      const was = this.mobile;
+      this.mobile = this.mq.matches;
+      document.body.classList.toggle('m', this.mobile);
+      document.body.classList.toggle('land', this.mobile && innerWidth > innerHeight);
+      if (this.mobile && !was) this.setSheet(this.sheet, true);
+      if (!this.mobile) this.app.viewInsets = null;
+      else requestAnimationFrame(() => this.measureView());
+    };
+    this.mq.addEventListener('change', apply);
+    window.addEventListener('resize', apply);
+    apply();
+    document.querySelectorAll('#mtabs button').forEach((b) => b.addEventListener('click', () => this.setSheet(b.dataset.sheet)));
+  }
+  setSheet(name, force) {
+    this.sheet = !force && this.sheet === name ? null : name;
+    for (const id of ['pantry', 'controls', 'inspector']) $('#' + id).classList.toggle('sheet-on', this.sheet === id);
+    document.querySelectorAll('#mtabs button').forEach((b) => b.classList.toggle('on', b.dataset.sheet === this.sheet));
+    document.body.classList.toggle('sheet-open', !!this.sheet);
+    requestAnimationFrame(() => this.measureView());
+  }
+  // pulse a tab to draw attention without stealing the screen
+  nudgeTab(name) {
+    const b = document.querySelector(`#mtabs button[data-sheet="${name}"]`); if (!b || this.sheet === name) return;
+    b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge');
+  }
+  // free (uncovered) part of the 3-D view, so the camera can centre on it
+  measureView() {
+    if (!this.mobile) { this.app.viewInsets = null; return; }
+    const W = innerWidth, H = innerHeight;
+    const top = $('#topbar').getBoundingClientRect().bottom;
+    const tabs = $('#mtabs').getBoundingClientRect();
+    const land = document.body.classList.contains('land');
+    let l = 0, r = 0, b = 0;
+    if (land) l = tabs.right; else b = H - tabs.top;
+    if (this.sheet) {
+      const s = $('#' + this.sheet).getBoundingClientRect();
+      if (land) r = W - s.left; else b = H - s.top;
+    }
+    this.app.viewInsets = { l, t: top, r, b };
+    const st = $('#app').style;
+    st.setProperty('--free-bottom', b + 'px'); st.setProperty('--top-bottom', top + 'px');
   }
   hintText() {
     const a = this.app;
+    if (this.touch) {
+      if (!a.activeVessel) return 'Pick cookware for a burner, then add food from the 🧺 pantry.';
+      if (a.activeVessel.items.length === 0) return 'Add food from the 🧺 pantry · drag to orbit · pinch to zoom';
+      if (!a.selected) return 'Tap a piece of food to inspect it';
+      return '';
+    }
     if (!a.activeVessel) return 'Choose cookware for a burner, then add food from the pantry.';
     if (a.activeVessel.items.length === 0) return `Click a pantry item to add it to the ${a.world.vesselLabel(a.activeVessel).toLowerCase()}. Drag to orbit · scroll to zoom.`;
     if (!a.selected) return 'Click a piece of food (or its chip) to inspect it. Space = pause, F = flip.';

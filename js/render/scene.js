@@ -19,6 +19,8 @@ export const ANCHORS = {
   grill: new THREE.Vector3(YARD_X, 0.69, 0),
 };
 
+const SHADOW = matchMedia('(pointer: coarse)').matches ? [1024, 1024] : [2048, 2048];
+
 export const CAMERAS = {
   stove: { pos: [0.0, 1.62, 0.78], target: [0, 0.93, -0.01] },
   oven: { pos: [0.0, 0.62, 0.95], target: [0, 0.38, -0.05] },
@@ -30,7 +32,8 @@ export const CAMERAS = {
 
 export function createScene(container) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  const coarse = matchMedia('(pointer: coarse)').matches;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, coarse ? 1.5 : 2));
   renderer.setSize(container.clientWidth, container.clientHeight);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -360,7 +363,7 @@ function buildLights(scene, refs) {
   // kitchen window light
   const key = new THREE.DirectionalLight(0xfff1dc, 1.6);
   key.position.set(-2.0, 3.0, 2.2); key.target.position.set(-0.3, 0.9, 0);
-  key.castShadow = true; key.shadow.mapSize.set(2048, 2048);
+  key.castShadow = true; key.shadow.mapSize.set(...SHADOW);
   Object.assign(key.shadow.camera, { left: -2.5, right: 2.5, top: 2, bottom: -1.5, near: 0.5, far: 8 });
   key.shadow.bias = -0.0005; key.shadow.normalBias = 0.02;
   scene.add(key); scene.add(key.target);
@@ -368,7 +371,7 @@ function buildLights(scene, refs) {
   // sun for the yard
   const sun = new THREE.DirectionalLight(0xfff0d0, 2.6);
   sun.position.set(YARD_X + 3, 6, 4); sun.target.position.set(YARD_X, 0.6, 0);
-  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+  sun.castShadow = true; sun.shadow.mapSize.set(...SHADOW);
   Object.assign(sun.shadow.camera, { left: -2.5, right: 2.5, top: 2.5, bottom: -2.5, near: 1, far: 15 });
   sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.02;
   scene.add(sun); scene.add(sun.target);

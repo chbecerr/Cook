@@ -2,7 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#141210" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Hearth — Cooking Physics Simulator</title>
   <meta name="description" content="A browser cooking simulator with real heat-transfer physics and food chemistry: Maillard browning, protein denaturation, evaporation, collagen breakdown, food safety and more." />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔥</text></svg>" />
@@ -55,6 +59,12 @@
     </aside>
 
     <section id="controls" class="glass"></section>
+
+    <nav id="mtabs" class="glass">
+      <button data-sheet="pantry"><span class="ti">🧺</span><span class="tl">Pantry</span></button>
+      <button data-sheet="controls"><span class="ti">🎛️</span><span class="tl">Cook</span></button>
+      <button data-sheet="inspector"><span class="ti">🔍</span><span class="tl" id="mtab-insp">Inspect</span></button>
+    </nav>
 
     <div id="toasts"></div>
     <div id="hint" class="glass"></div>

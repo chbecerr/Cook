@@ -33,6 +33,13 @@ in `lib/three/` and `.nojekyll` is included, so there is nothing else to configu
 
 Time runs from paused up to 600× speed.
 
+It works on **phones and tablets** too:
+- In portrait, a bottom tab bar switches between the Pantry, the Cook controls and
+  the Inspector.
+- In landscape, the panel sits on the right.
+- The camera re-centres on whatever part of the screen is left uncovered.
+- Drag to orbit, pinch to zoom, and tap a piece of food to inspect it.
+
 ## What is simulated
 
 - **Heat conduction** through each food item:

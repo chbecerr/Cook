@@ -93,6 +93,7 @@ class App {
     if (v.type === 'grill') it.zone = this.grillZone;
     it._cookedIn = v.type;
     this.select(it);
+    if (this.ui.mobile) this.ui.nudgeTab('inspector');
     if (v.type === 'pan' && v.T < 120 && def.kind === 'meat') this.ui.toast(`The pan is only ${fmtT(v.T)} — meat will stick and steam rather than sear. Preheat longer next time.`, 'warn');
     if (v.type === 'pan' && v.crowding() > 1.05) this.ui.toast('The pan is overcrowded: pieces can\'t contact the metal and the trapped steam stops browning.', 'warn');
     if (v.type === 'grill' && v.coal < 0.2) this.ui.toast('There\'s no lit charcoal yet — add a chimney of coals.', 'warn');
@@ -154,7 +155,7 @@ class App {
       const hits = ray.intersectObjects(this.vviz.pickables(), false);
       for (const h of hits) {
         let o = h.object; while (o && !o.userData.item) o = o.parent;
-        if (o) { this.select(o.userData.item); return; }
+        if (o) { this.select(o.userData.item); if (this.ui.mobile && this.ui.sheet !== 'inspector') this.ui.setSheet('inspector'); return; }
       }
       // click on cookware selects it as the target
       const pans = this.vviz.burnerMeshes.filter(Boolean);
@@ -196,7 +197,7 @@ class App {
     }
     ctl.update();
     // visuals
-    this.particles.setScale(this.view.renderer.domElement.height);
+    this.applyView(dt);
     this.vviz.update(dt, this.speed, this.selected, this.activeVessel, this.station);
     this.particles.update(dt);
     this.view.renderer.render(this.view.scene, cam);
@@ -205,6 +206,34 @@ class App {
     // ui at ~8 Hz
     this.uiTimer = (this.uiTimer || 0) + dt;
     if (this.uiTimer > 0.12) { this.uiTimer = 0; this.ui.tick(); }
+  }
+  // On phones the panels cover part of the canvas: shift the projection centre onto the
+  // uncovered area and widen the lens so the station still fits in the narrow view.
+  applyView(dt) {
+    const cam = this.view.camera, el = this.view.renderer.domElement;
+    const W = el.clientWidth, H = el.clientHeight, D = Math.PI / 180, ins = this.viewInsets;
+    let fov = 42, dx = 0, dy = 0;
+    if (ins && W > 0 && H > 0) {
+      const vw = Math.max(80, W - ins.l - ins.r), vh = Math.max(80, H - ins.t - ins.b);
+      const f = Math.min(vw / (2 * Math.tan(31 * D)), vh / (2 * Math.tan(20 * D)));
+      fov = clamp(2 * Math.atan(H / (2 * f)) / D, 30, 115);
+      dx = (ins.r - ins.l) / 2; dy = (ins.b - ins.t) / 2;
+    }
+    const v = this.viewState || (this.viewState = { fov, dx, dy, W: 0, H: 0 });
+    const k = 1 - Math.exp(-dt * 9);
+    v.fov += (fov - v.fov) * k; v.dx += (dx - v.dx) * k; v.dy += (dy - v.dy) * k;
+    if (Math.abs(fov - v.fov) < 0.01) v.fov = fov;
+    if (Math.abs(dx - v.dx) < 0.1) v.dx = dx;
+    if (Math.abs(dy - v.dy) < 0.1) v.dy = dy;
+    const key = `${v.fov.toFixed(3)}|${v.dx.toFixed(1)}|${v.dy.toFixed(1)}|${W}|${H}`;
+    if (key !== v.key) {
+      v.key = key;
+      cam.fov = v.fov;
+      if (Math.abs(v.dx) > 0.5 || Math.abs(v.dy) > 0.5) cam.setViewOffset(W, H, v.dx, v.dy, W, H);
+      else { cam.clearViewOffset(); cam.aspect = W / H; }
+      cam.updateProjectionMatrix();
+    }
+    this.particles.setScale(el.height * Math.tan(21 * D) / Math.tan(v.fov * D / 2));
   }
   soundLevels() {
     const W = this.world; const yard = this.station === 'grill';
