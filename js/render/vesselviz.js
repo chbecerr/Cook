@@ -106,7 +106,7 @@ export class VesselViz {
           if (v.type === 'pan') {
             const fat = new THREE.Mesh(new THREE.CircleGeometry(m.userData.radius * 0.95, 48), new THREE.MeshPhysicalMaterial({ color: 0xe8c860, roughness: 0.18, transparent: true, opacity: 0, depthWrite: false, clearcoat: 0.3, envMapIntensity: 0.3 }));
             fat.rotation.x = -Math.PI / 2; fat.position.y = m.userData.floor + 0.0012; fat.renderOrder = 1; m.add(fat); m.userData.fat = fat;
-            const pool = new THREE.Mesh(new THREE.CircleGeometry(m.userData.radius * 0.7, 32), new THREE.MeshPhysicalMaterial({ color: 0x7a3a22, roughness: 0.05, transparent: true, opacity: 0, depthWrite: false }));
+            const pool = new THREE.Mesh(new THREE.CircleGeometry(m.userData.radius * 0.7, 32), new THREE.MeshPhysicalMaterial({ color: 0x5a2a14, roughness: 0.25, transparent: true, opacity: 0, depthWrite: false, envMapIntensity: 0.25 }));
             pool.rotation.x = -Math.PI / 2; pool.position.y = m.userData.floor + 0.0018; pool.renderOrder = 1; m.add(pool); m.userData.pool = pool;
             const lid = new THREE.Mesh(new THREE.SphereGeometry(m.userData.rim * 1.6, 40, 6, 0, Math.PI * 2, 0, 0.6), new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.05, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide }));
             lid.position.y = m.userData.h - m.userData.rim * 1.6 * Math.cos(0.6) + 0.01; lid.scale.set(1 / (1.6 * Math.sin(0.6)), 1, 1 / (1.6 * Math.sin(0.6))); lid.visible = false; m.add(lid); m.userData.lid = lid;
@@ -186,7 +186,8 @@ export class VesselViz {
         x = Math.cos(a) * rr; z = Math.sin(a) * rr;
         const surf = R.y + R.depth;
         if (p.it.def.mesh === 'pasta') { x *= 0.3; z *= 0.3; y = R.y + Math.max(0.01, R.depth * 0.45); }
-        else if (R.oil || p.it.def.id === 'egg' || p.it.def.mesh === 'bones' || p.it.def.mesh === 'potato') y = R.y + p.h + rnd(seed, 9) * Math.max(0, R.depth - 2 * p.h) * (R.oil ? 0.2 : 0.3);
+        else if (R.oil) y = R.y + R.depth - p.h * 1.1 - rnd(seed, 9) * 0.012;
+        else if (p.it.def.id === 'egg' || p.it.def.mesh === 'bones' || p.it.def.mesh === 'potato') y = R.y + p.h + rnd(seed, 9) * Math.max(0, R.depth - 2 * p.h) * 0.3;
         else y = R.y + p.h + rnd(seed, 9) * Math.max(0, R.depth - 2 * p.h);
         if (R.depth < 0.01) y = R.y + p.h;
         y = Math.min(y, surf - p.h * 0.3);
@@ -262,8 +263,8 @@ export class VesselViz {
         // colour
         let c;
         if (v.liquid === 'oil') {
-          c = new THREE.Color(0.88, 0.7, 0.25).lerp(new THREE.Color(0.45, 0.25, 0.08), clamp(v.oilDegrade, 0, 1));
-          u.lmat.opacity = 0.7;
+          c = new THREE.Color(0.85, 0.62, 0.16).lerp(new THREE.Color(0.4, 0.2, 0.05), clamp(v.oilDegrade, 0, 1));
+          u.lmat.opacity = 0.38;
         } else {
           c = new THREE.Color(0.55, 0.68, 0.74);
           const s = v.soup; const conc = s.colorW / Math.max(0.3, v.mL);
