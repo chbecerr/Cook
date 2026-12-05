@@ -1,0 +1,13 @@
+import { World } from '../js/sim/world.js';
+import { FOOD_BY_ID } from '../js/sim/foods.js';
+import { doneness } from '../js/sim/assess.js';
+const w = new World(); const b = w.burners[0]; b.knob = 7; b.vessel.addFat('canola', 15);
+for (let i = 0; i < 1200; i++) w.step(0.25);
+const st = w.addFood(FOOD_BY_ID.ribeye, b.vessel, { startTemp: 4 });
+for (let i = 0; i < 480; i++) w.step(0.25);
+st.flip(); for (let i = 0; i < 240; i++) w.step(0.25);
+console.log('core', st.coreTemp().toFixed(1), 'idx', st.coreIndex(), 'Tpeak', Array.from(st.Tpeak).map(x=>x.toFixed(0)).join(' '));
+console.log('T', Array.from(st.T).map(x=>x.toFixed(0)).join(' '), doneness(st));
+console.log(st.faceState.map(f => ({M: f.maillard.toFixed(2), C: f.char.toFixed(2), film: (f.film*1000).toFixed(2), crisp: f.crisp.toFixed(2)})));
+for (let i = 0; i < 1600; i++) w.step(0.25);
+console.log('after 400s more', st.faceState.map(f => ({M: f.maillard.toFixed(2), C: f.char.toFixed(2), film: (f.film*1000).toFixed(2)})), st.coreTemp().toFixed(1), doneness(st), 'pan', b.vessel.T.toFixed(0));

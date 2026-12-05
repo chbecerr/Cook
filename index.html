@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>Hearth — Cooking Physics Simulator</title>
+  <meta name="description" content="A browser cooking simulator with real heat-transfer physics and food chemistry: Maillard browning, protein denaturation, evaporation, collagen breakdown, food safety and more." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔥</text></svg>" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+    { "imports": { "three": "./lib/three/three.module.js", "three/addons/": "./lib/three/addons/" } }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <div id="view"></div>
+
+    <header id="topbar" class="glass">
+      <div class="brand"><span class="logo">🔥</span><span>Hearth</span><small>cooking physics sim</small></div>
+      <nav id="stations"></nav>
+      <div id="timebox">
+        <div id="clock" title="Simulated time">00:00</div>
+        <div id="speeds"></div>
+        <div id="perf" class="muted"></div>
+      </div>
+      <div class="top-actions">
+        <button id="btn-units" class="icon" title="Toggle °C / °F">°C</button>
+        <button id="btn-sound" class="icon" title="Sound">🔇</button>
+        <button id="btn-settings" class="icon" title="Environment settings">⚙️</button>
+        <button id="btn-help" class="icon" title="How it works">❔</button>
+      </div>
+    </header>
+
+    <aside id="pantry" class="glass panel">
+      <div class="panel-head">
+        <h2>Pantry</h2>
+        <button class="collapse" data-target="pantry" title="Collapse">‹</button>
+      </div>
+      <div class="panel-body">
+        <div class="target-line">Adds to: <b id="active-vessel">—</b></div>
+        <div class="seg" id="start-temp">
+          <button data-t="-18">🧊 Frozen</button><button data-t="4" class="on">❄️ Fridge</button><button data-t="21">🌡️ Room</button>
+        </div>
+        <label class="check"><input type="checkbox" id="salt-on-add" checked /> Salt when adding</label>
+        <div id="pantry-list"></div>
+      </div>
+    </aside>
+
+    <aside id="inspector" class="glass panel">
+      <div class="panel-head">
+        <h2 id="insp-title">Inspector</h2>
+        <button class="collapse" data-target="inspector" title="Collapse">›</button>
+      </div>
+      <div class="panel-body" id="insp-body"></div>
+    </aside>
+
+    <section id="controls" class="glass"></section>
+
+    <div id="toasts"></div>
+    <div id="hint" class="glass"></div>
+
+    <div id="modal" class="modal hidden">
+      <div class="modal-card glass">
+        <button class="modal-close" title="Close">✕</button>
+        <div id="modal-content"></div>
+      </div>
+    </div>
+
+    <div id="loading"><div class="spinner"></div><div>Heating up the kitchen…</div></div>
+  </div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
